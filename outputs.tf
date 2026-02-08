@@ -62,3 +62,24 @@ output "configure_kubectl" {
   description = "Command to configure kubectl"
   value       = "aws eks update-kubeconfig --region ${var.aws_region} --name ${module.eks.cluster_id}"
 }
+
+# ArgoCD Outputs - Uncomment after enabling ArgoCD module
+#output "argocd_namespace" {
+#  description = "ArgoCD namespace"
+#  value       = module.argocd.namespace
+#}
+#
+#output "argocd_server_url" {
+#  description = "ArgoCD server URL"
+#  value       = module.argocd.argocd_server_url
+#}
+#
+#output "argocd_admin_username" {
+#  description = "ArgoCD admin username"
+#  value       = module.argocd.admin_username
+#}
+#
+#output "argocd_access_instructions" {
+#  description = "Instructions to access ArgoCD"
+#  value       = module.argocd.access_instructions
+#}

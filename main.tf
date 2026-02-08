@@ -9,11 +9,45 @@ terraform {
       source  = "hashicorp/tls"
       version = "~> 4.0"
     }
+    kubernetes = {
+      source  = "hashicorp/kubernetes"
+      version = "~> 2.20"
+    }
+    helm = {
+      source  = "hashicorp/helm"
+      version = "~> 2.10"
+    }
   }
 }
 
 provider "aws" {
   region = var.aws_region
+}
+
+# Configure Kubernetes provider
+provider "kubernetes" {
+  host                   = module.eks.cluster_endpoint
+  cluster_ca_certificate = base64decode(data.aws_eks_cluster.cluster.certificate_authority[0].data)
+  token                  = data.aws_eks_cluster_auth.cluster.token
+}
+
+# Configure Helm provider
+provider "helm" {
+  kubernetes {
+    host                   = module.eks.cluster_endpoint
+    cluster_ca_certificate = base64decode(data.aws_eks_cluster.cluster.certificate_authority[0].data)
+    token                  = data.aws_eks_cluster_auth.cluster.token
+  }
+}
+
+# Get EKS cluster data
+data "aws_eks_cluster" "cluster" {
+  name = module.eks.cluster_id
+}
+
+# Get EKS cluster auth token
+data "aws_eks_cluster_auth" "cluster" {
+  name = module.eks.cluster_id
 }
 
 # VPC Module
@@ -55,4 +89,23 @@ module "eks" {
   common_tags                             = var.common_tags
 
   depends_on = [module.vpc, module.iam]
+}
+
+# ArgoCD Module - Deploy after EKS cluster is stable
+module "argocd" {
+  source = "./modules/argocd"
+
+  namespace              = var.argocd_namespace
+  argocd_version         = var.argocd_version
+  argocd_domain          = var.argocd_domain
+  enable_ingress         = var.enable_argocd_ingress
+  replica_count          = var.argocd_replica_count
+  server_insecure        = var.argocd_server_insecure
+  dex_enabled            = var.argocd_dex_enabled
+  admin_password         = var.argocd_admin_password
+  create_git_secret      = var.create_argocd_git_secret
+  git_username           = var.argocd_git_username
+  git_password           = var.argocd_git_password
+
+  depends_on = [module.eks]
 }
