@@ -1,0 +1,50 @@
+# ArgoCD Helm Chart Values
+# For more configuration options, see:
+# https://github.com/argoproj/argo-helm/blob/master/charts/argo-cd/values.yaml
+
+global:
+  domain: ${domain}
+
+server:
+  replicas: ${replica_count}
+  insecure: ${server_insecure}
+  service:
+    type: LoadBalancer
+  ingress:
+    enabled: ${enable_ingress}
+  env:
+    - name: KUBECONFIG
+      value: ""
+    - name: KUBERNETES_SERVICE_HOST
+      value: ""
+
+dex:
+  enabled: ${dex_enabled}
+
+redis:
+  enabled: true
+
+repoServer:
+  replicas: 1
+  env:
+    - name: KUBECONFIG
+      value: ""
+    - name: KUBERNETES_SERVICE_HOST
+      value: ""
+
+controller:
+  replicas: 1
+  env:
+    - name: KUBECONFIG
+      value: ""
+    - name: KUBERNETES_SERVICE_HOST
+      value: ""
+
+applicationSet:
+  replicas: 1
+
+configs:
+  cm:
+    application.instanceLabelKey: argocd.argoproj.io/instance
+  rbac:
+    policy.default: role:readonly
